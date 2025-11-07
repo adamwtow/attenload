@@ -297,6 +297,12 @@ For an example comparison of between respective lengths of captures for 28 T/DIV
 
 `attenload` here refers to the C-language binary executable, built from the source file `attenload.c`. To build `attenload` on Ubuntu, you should at least have installed the `build-essential`, `pkg-config` and `libusb-1.0-0-dev` packages; to run the program, you should also have the `libusb-1.0-0` package installed (all of these are available in the main Debian/Ubuntu repositories). 
 
+sudo apt install build-essential pkg-config libusb-1.0-0-dev
+
+sudo apt install cpanminus
+
+sudo cpanm Number::FormatEng
+
 Then, `attenload.c` can be compiled, simply by changing to the `attenload` directory, and running the following command line: 
 
     gcc -o attenload -g attenload.c `pkg-config --libs --cflags libusb-1.0`

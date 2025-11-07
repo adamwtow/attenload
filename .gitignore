@@ -1,0 +1,6 @@
+*.bmp
+*.csv
+*.gnuplot
+*.ssf
+attenload
+tmp_*

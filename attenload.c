@@ -46,6 +46,8 @@ sudo ./attenload -d
 #include <signal.h>
 #include <string.h>
 #include <stdio.h>
+#include <unistd.h>   /* usleep, sleep, write */
+#include <unistd.h>   /* usleep, sleep, write */
 #include <stdlib.h>
 
 #include <libusb.h>
@@ -971,7 +973,7 @@ void ads_set_trigger_holdoff_time(void)
   trig_holdoff = 100e-9;
   trig_holdoff_i = (long)(trig_holdoff/10e-9+0.5);
   // definitely float - not double
-  printf("%e %ld .. %e %d\n",trig_holdoff,trig_holdoff_i, *(float*)(0x14+0x08+&devsettings[0]), sizeof(float)); // *(float*)(&devsettings[0x14+0x08]));
+  printf("%e %zu .. %e %zu\n",trig_holdoff,trig_holdoff_i, *(float*)(0x14+0x08+&devsettings[0]), sizeof(float)); // *(float*)(&devsettings[0x14+0x08]));
   printf("0x%8.8lX\n", *((long*)&cc));
 
   // at this point, devsettings data is still offset by 20 (0x14)
@@ -1193,7 +1195,7 @@ void init_usb(void)
   r = devh ? 0 : -EIO;
 	if (r < 0) {
 		fprintf(stderr, "Could not find/open device\n");
-		goto *(long)&out;// out;
+		goto out;// out;
 	}
   fprintf(stderr, "Found ADS scope device; perf. reset..\n");
 
@@ -1221,20 +1223,20 @@ void init_usb(void)
 	r = libusb_set_configuration(devh, 1);
 	if (r < 0) {
 		fprintf(stderr, "libusb_set_configuration error %d\n", r);
-		goto *(long)&out;
+		goto out;
 	}
 
 	r = libusb_claim_interface(devh, 0);
 	if (r < 0) {
 		fprintf(stderr, "usb_claim_interface error %d\n", r);
-		goto *(long)&out;
+		goto out;
 	}
 	fprintf(stderr, "claimed interface\n");
 
   r = libusb_set_interface_alt_setting (devh, 0, 0); // int interface_number, int alternate_setting
 	if (r < 0) {
 		fprintf(stderr, "libusb_set_configuration error %d\n", r);
-		goto *(long)&out;
+		goto out;
 	}
 	fprintf(stderr, "alt_setting set\n");
 
@@ -1258,6 +1260,8 @@ void init_usb(void)
 
   timeout = 100; // was 10;
 
+  out:
+    return;
 }
 
 
@@ -1269,7 +1273,7 @@ void devset_from_file(int argc, char *argv[])
 
   if (argc < 3) {
     fprintf(stderr, "!!! need devsettings filename\n");
-    goto *(long)&out;
+    goto out;
     exit(-1); // no return -1 anymore
   }
   // We assume argv[1] is a filename to open
@@ -1277,7 +1281,7 @@ void devset_from_file(int argc, char *argv[])
   // fopen returns 0, the NULL pointer, on failure
   if ( file == 0 ) {
     printf( "!!! Could not open file\n" );
-    goto *(long)&out;
+    goto out;
     exit(-1);
   }
 
@@ -1298,6 +1302,9 @@ void devset_from_file(int argc, char *argv[])
   fclose( file );
 
   ads_msg_set_device_settings_from_array();
+
+  out:
+    return;
 }
 
 
